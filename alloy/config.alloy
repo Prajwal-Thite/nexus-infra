@@ -1,0 +1,24 @@
+// scrape metrics from the api container every 15s
+prometheus.scrape "api_metrics" {
+  targets = [{ __address__ = "api:9464" }]
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+  scrape_interval = "15s"
+}
+
+// scrape metrics from the worker container every 15s
+prometheus.scrape "worker_metrics" {
+  targets = [{ __address__ = "worker:9466" }]
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+  scrape_interval = "15s"
+}
+
+// forward scraped metrics to Grafana Cloud
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = env("PROMETHEUS_URL")
+    basic_auth {
+      username = env("PROMETHEUS_USERNAME")
+      password = env("PROMETHEUS_PASSWORD")
+    }
+  }
+}
